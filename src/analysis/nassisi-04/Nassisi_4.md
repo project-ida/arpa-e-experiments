@@ -5,7 +5,7 @@ jupyter:
       extension: .md
       format_name: markdown
       format_version: '1.3'
-      jupytext_version: 1.19.7
+      jupytext_version: 1.19.8
   kernelspec:
     display_name: Python 3 (ipykernel)
     language: python
@@ -17,14 +17,14 @@ jupyter:
 <!-- #endregion -->
 
 <!-- #region id="a0c58e6c-2dcf-4992-8d16-db9ec301f4b4" -->
-# 2025-04-04 Nassisi 3 Palladium wire
+# 2025-04-17 Nassisi 4 Palladium wire
 <!-- #endregion -->
 
 <!-- #region id="487e78f6-0666-4d0c-ade0-30403aa31975" -->
 A 784 mg Palladium wire is gas loaded with deuterium, in a 0.6 L chamber. There is a 30 day soaking period, where the deuterium is allowed to diffuse through the wire, followed by a 30 day laser irradiation period. During this time, the chamber was relocated from 13-3100 to the basement of building 6, where it was exposed for 1 hour a day to a UV pulsed laser.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/"} id="6e5640a1-12da-4157-a5e8-5f73f882e6a7" outputId="032744a0-11c6-4476-af68-af38c3434323"
+```python colab={"base_uri": "https://localhost:8080/"} id="6e5640a1-12da-4157-a5e8-5f73f882e6a7" outputId="c5866e65-77ec-4a9a-f85e-c83dd900c06a"
 # Makes Libs accessible and runs notebook from same location regardless of whether colab or local
 !pip install colocal -q
 import colocal
@@ -71,12 +71,12 @@ meta = {
 ### Temperature
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/"} id="fde663ef-7691-4c50-8a21-df4e77c67d25" outputId="ec0f51fd-6b0c-45ff-f06f-0d80a6e597f6"
+```python colab={"base_uri": "https://localhost:8080/"} id="fde663ef-7691-4c50-8a21-df4e77c67d25" outputId="4649ab79-e7cf-461d-fcbd-230c17b30e34"
 # Read the tempearture data
 temperature_df = load_data('https://nucleonics.mit.edu/data/csv-files/completed%20arpa-e%20runs/Nassisi4/Nassisi4-2-fullres.csv')
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 425} id="686ac467-0ef2-48a8-9598-a80f357130a8" outputId="3ad095da-fdfa-49bd-95d9-eff39ddbd207"
+```python colab={"base_uri": "https://localhost:8080/", "height": 426} id="686ac467-0ef2-48a8-9598-a80f357130a8" outputId="dd8e6b3b-6ccc-4aaa-b09b-d9f360be0afb"
 # Print out basic description of the data, including any NaNs
 print_info(temperature_df)
 ```
@@ -92,7 +92,7 @@ soak_end_time  = '2025-05-19 15:00:00'
 soak_temperature_df = temperature_df[soak_start_time:soak_end_time]
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 497} id="e3fd770c-4082-432d-85c6-676c0ffdb901" outputId="ffbfd411-5476-424c-fc1e-563f22ba3c51"
+```python colab={"base_uri": "https://localhost:8080/", "height": 497} id="e3fd770c-4082-432d-85c6-676c0ffdb901" outputId="da8a35e0-8169-4488-c2f8-43eaef31744b"
 plt.figure(figsize=(8, 4))
 plt.plot(soak_temperature_df['Ch3 (C)'], label='Ch3 (C)')
 plt.plot(soak_temperature_df['Ch5 (C)'], label='Ch5 (C)')
@@ -115,7 +115,7 @@ laser_end_time  = '2025-06-23 19:00:00'
 laser_temperature_df = temperature_df[laser_start_time:laser_end_time]
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="uoWeTbm5xJNh" outputId="7aee2c78-9427-414b-92f1-1cd096eb1099"
+```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="uoWeTbm5xJNh" outputId="a08df639-25e8-4fdf-808a-f2ed42b07445"
 plt.figure(figsize=(8, 4))
 plt.plot(laser_temperature_df['Ch3 (C)'], label='Ch3 (C)')
 plt.plot(laser_temperature_df['Ch5 (C)'], label='Ch5 (C)')
@@ -131,7 +131,7 @@ plt.show()
 #Pressure
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/"} id="ENtdPJ0QJBTC" outputId="ac42d3ff-35fa-4c5a-fcc9-a489cd9f3a86"
+```python colab={"base_uri": "https://localhost:8080/"} id="ENtdPJ0QJBTC" outputId="6733979b-26f3-44dc-d38a-d6fc9d794489"
 # Read the pressure data
 pressure_df = load_data('https://nucleonics.mit.edu/data/csv-files/completed%20arpa-e%20runs/Nassisi4/Nassisi4-1-fullres.csv')
 ```
@@ -142,12 +142,12 @@ pressure_df = load_data('https://nucleonics.mit.edu/data/csv-files/completed%20a
 pressure_filtered_df = pressure_df[(pressure_df['Pressure Ch3 (bar)'] >= 1.3) & (pressure_df['Pressure Ch3 (bar)'] <= 1.47)]
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 457} id="51Hyn8jaJXY6" outputId="b4a2b133-2620-4302-d78d-97de7f786742"
+```python colab={"base_uri": "https://localhost:8080/", "height": 457} id="51Hyn8jaJXY6" outputId="c7fa288d-522c-4637-de0d-a45d69aabe46"
 # Print out basic description of the data, including any NaNs
 print_info(pressure_df)
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="hVlhjNwNJcpi" outputId="a6fac77c-91d6-4654-8a24-38607c76aa6f"
+```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="hVlhjNwNJcpi" outputId="20aea71a-6ba8-47d0-cb3e-b3660e9b921c"
 plt.figure(figsize=(8, 4))
 plt.plot(pressure_filtered_df['Pressure Ch3 (bar)'])
 plt.xlabel('Time')
@@ -164,11 +164,11 @@ After the soaking period, the chamber was evacuated, and refilled with deuterium
 This chamber looks more leak tight than the previous runs. On the other hand, the pressure fluctuates a bit more. Let's compare with the ambient pressure in 13-3100 to see if the fluctuations are correlated.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/"} id="CR7T2-EUiEb-" outputId="e3cc6363-a774-49d6-94c2-f0ed2faafdd9"
+```python colab={"base_uri": "https://localhost:8080/"} id="CR7T2-EUiEb-" outputId="e92c040e-9f30-479e-dd87-f7eaede04a82"
 ambientpressure_df = load_data('https://nucleonics.mit.edu/data/csv-files/completed%20arpa-e%20runs/Nassisi4/Nassisi4-9-fullres.csv')
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 394} id="MHLlfnNFiJRO" outputId="304038d3-1984-4fa5-d026-b57f5ff09d8c"
+```python colab={"base_uri": "https://localhost:8080/", "height": 394} id="MHLlfnNFiJRO" outputId="49b82b67-eead-4190-e4ae-59bdc31cf0e0"
 # Print out basic description of the data, including any NaNs
 print_info(ambientpressure_df)
 ```
@@ -177,7 +177,7 @@ print_info(ambientpressure_df)
 ambientpressure_df = ambientpressure_df[((ambientpressure_df['Pressure (mbar)']) < 2000) & ((ambientpressure_df['Pressure (mbar)']) > 800)]
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="qVfKVlEyibBe" outputId="ae3015f4-3393-4118-f575-b0e3566fc6ea"
+```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="qVfKVlEyibBe" outputId="e92e8f4a-874e-40b5-cf10-c777543b0d6a"
 plt.figure(figsize=(8, 4))
 plt.plot(ambientpressure_df['Pressure (mbar)'])
 plt.xlabel('Time')
@@ -193,12 +193,12 @@ To estimate the loading from the pressure data, we need to synchronize it with t
 The `process_data` function below strips the intersecond time resolution from the data in order to place each diagonsitc measurement on a common time index. Any duplicate datapoints that arrise are averaged. Any NaNs that are generated after merging the dataframes are removed by linear interpolation.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 237} id="ENSG03Yuifcm" outputId="16571f97-044d-446d-b157-7c93d83afa57"
+```python colab={"base_uri": "https://localhost:8080/", "height": 238} id="ENSG03Yuifcm" outputId="2b4ffa41-8e46-4053-84c1-946a3d751461"
 combined_df = process_data([temperature_df, pressure_filtered_df, ambientpressure_df], meta)
 combined_df.head()
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 498} id="P947DdxsikkG" outputId="bf7371fd-65e4-4f91-b1be-0dcc425ca8c2"
+```python colab={"base_uri": "https://localhost:8080/", "height": 498} id="P947DdxsikkG" outputId="f372a591-1a6d-4b25-e6ce-1407a31c1680"
 #Plot Pressure Ch3 (bar) and Pressure (mbar) together
 plt.figure(figsize=(8, 4))
 plt.plot(combined_df['Pressure Ch3 (bar)'], label='Chamber Pressure (bar)')
@@ -215,12 +215,12 @@ plt.show()
 With the ambient pressure reading, we can convert the relative pressure gauge reading to an absolute pressure reading.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 237} id="_jnvLPjviiXG" outputId="70afbfaa-b375-4548-f13a-9a9e2acfedc6"
+```python colab={"base_uri": "https://localhost:8080/", "height": 238} id="_jnvLPjviiXG" outputId="88d20bf9-42f0-4ed3-877c-0fe3288cce06"
 combined_df['Absolute Pressure (bar)'] = combined_df['Pressure Ch3 (bar)'] + combined_df['Pressure (mbar)']/1000
 combined_df.head()
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="P88CcwhaivE2" outputId="4066b42f-7bcc-426d-82d6-623d97ad5bfa"
+```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="P88CcwhaivE2" outputId="a18ef1de-b666-485d-dda5-4f352e3df362"
 plt.figure(figsize=(8, 4))
 plt.plot(combined_df['Absolute Pressure (bar)'])
 plt.xlabel('Time')
@@ -234,7 +234,7 @@ plt.show()
 This also smooths out a lot of the variation in the gauge reading that was due to fluctuations in the ambient pressure (the large discontinuity around 05/16 is when the deuterium was replenished). We'll plot the pressure during the soaking phase.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 462} id="1fecJWCl_r0c" outputId="b89ca131-1699-4477-8dc2-185b37b5d680"
+```python colab={"base_uri": "https://localhost:8080/", "height": 462} id="1fecJWCl_r0c" outputId="213ebea1-bf86-4f55-e846-7995a4c8372b"
 #Pull the pressure data during the soaking period
 soak_pressure_df = pressure_df[soak_start_time:soak_end_time]
 plt.figure(figsize=(8, 4))
@@ -251,7 +251,7 @@ plt.show()
 Let's focus on the early loading period.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 512} id="EZxgIKR4i8q2" outputId="03a5a464-4da1-43e5-9d86-4965757a22fe"
+```python colab={"base_uri": "https://localhost:8080/", "height": 512} id="EZxgIKR4i8q2" outputId="94337cbf-3635-438b-e486-22a7bfd30840"
 load_pressure_df = combined_df['2025-04-17 13:05':'2025-04-19 18:00']
 plt.plot(load_pressure_df['Absolute Pressure (bar)'])
 plt.xlabel('Time')
@@ -294,7 +294,7 @@ combined_df['$D_2$ molecules'] = (combined_df['Absolute Pressure (bar)']*1e5 * V
 combined_df['D/Pd Loading'] = 2*(combined_df['$D_2$ molecules']['2025-04-17 13:05:00'] - combined_df['$D_2$ molecules']) / N_lattice
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="6d44a2b5-ddd6-4024-b281-dbd293f6c85c" outputId="bb605730-2810-497e-9f84-fcdba6b281cc"
+```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="6d44a2b5-ddd6-4024-b281-dbd293f6c85c" outputId="a545cc22-4b19-4427-e4b3-e18234a9f419"
 plt.figure(figsize=(8, 4))
 plt.plot(combined_df['$D_2$ molecules'])
 plt.xlabel('Time')
@@ -304,7 +304,7 @@ plt.title(f"{meta['descriptor']} {combined_df.index[0].date()}")
 plt.show()
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="6abfec40-461f-46e7-a987-00218be5b56f" outputId="4c5c8182-811b-49d5-fd3b-4f668400041b"
+```python colab={"base_uri": "https://localhost:8080/", "height": 463} id="6abfec40-461f-46e7-a987-00218be5b56f" outputId="7f16a61e-f9f1-42bf-bf33-9bb5b87b1889"
 plt.figure(figsize=(8, 4))
 plt.plot(combined_df['D/Pd Loading'])
 plt.xlabel('Time')
@@ -318,7 +318,7 @@ plt.show()
 Again, focusing only on the early loading period:
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 450} id="PaXfZZnYmaAR" outputId="e06eedeb-a3eb-43db-d205-2bce710c13f7"
+```python colab={"base_uri": "https://localhost:8080/", "height": 450} id="PaXfZZnYmaAR" outputId="af5a6ea5-0dbd-457f-de56-c567620eeb35"
 plt.figure(figsize=(8, 4))
 plt.plot(combined_df['D/Pd Loading']['2025-04-17 13:05':'2025-04-19 18:00'])
 plt.xlabel('Time')
@@ -343,7 +343,7 @@ for R = 0.5 mm. For a typical diffusivity of 10$^{-5}$ mm$^2$/s, this is the reg
 To fit the bulk loading curve, we subtract off the concentration at the surface.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 624} id="GQgKqpIM0bit" outputId="b8980955-41e8-4793-c028-c910422af7fb"
+```python colab={"base_uri": "https://localhost:8080/", "height": 624} id="GQgKqpIM0bit" outputId="d4e20b06-14b0-47a9-a83c-a0e5df72359e"
 
 def exp_dependence(t, A, D):
     # This modified function starts at 0 for t=0 and approaches 0.692A as t -> infinity. A is the number of deuterium atoms on the surface, which we assume to be constant.
@@ -371,7 +371,7 @@ try:
     # Plot the original data and the fitted curve
     plt.figure(figsize=(10, 6))
     plt.plot(x_data, y_data, label='Background-subtracted Pressure Data')
-    plt.plot(x_data, y_fit, label=f'Fitted Curve: A$(1-0.692e^{{-23.132Dt}})$', linestyle='--') # Updated LaTeX escape sequence and label
+    plt.plot(x_data, y_fit, label=f'Fitted Curve: 0.692*A$(1-e^{{-23.132Dt}})$', linestyle='--') # Updated LaTeX escape sequence and label
     plt.xlabel('Time (seconds)')
     plt.ylabel('D atoms loaded') # Corrected y-axis label
     plt.xticks(rotation=45)
