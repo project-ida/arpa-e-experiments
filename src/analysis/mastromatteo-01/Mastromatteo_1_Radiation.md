@@ -469,59 +469,6 @@ fig = go.Figure(layout=dict(yaxis_title="Counts per min", showlegend=False, heig
 fig.add_trace(go.Scattergl(name="Counts per min", x=experiment_cpm.index, y=experiment_cpm.counts))
 ```
 
-<!-- #region id="2sx8i0ruisFJ" -->
-There are large spikes during the time the chamber was in transit to building 2. Let's cut off the data before then and do the same analysis.
-<!-- #endregion -->
-
-```python colab={"base_uri": "https://localhost:8080/", "height": 81} id="si1hskr4jQVZ" outputId="a1dcf2ca-b6db-4c5e-e0bd-d339d8380578"
-times_adjusted = times
-times_adjusted['End'] = pd.to_datetime('2025-03-14 16:00:00')
-times_adjusted.head()
-```
-
-```python id="2CfSXBLmj3iy"
-neutron_data_adjusted, neutron_periods_adjusted = get_all_event_data(times_adjusted, f">{psp}", f">{energy}")
-```
-
-```python colab={"base_uri": "https://localhost:8080/"} id="jFykjzpUkD5C" outputId="90e37d5c-4bb1-4aa5-f053-57104beef94d"
-neutron_periods_adjusted["Experiment"]
-```
-
-```python id="QLW1BKiukHkz"
-experiment_adjusted = neutron_data_adjusted["Experiment"]
-experiment_deltas_adjusted = np.diff(experiment_adjusted.index.values).astype("timedelta64[ns]") / np.timedelta64(1, "s")
-experiment_delta_sorted_adjusted = np.sort(experiment_deltas_adjusted)
-```
-
-```python id="Tn6xL0dwkfJ6"
-# Estimate lambda for experiment period (rate in events per second)
-experiment_lam_adjusted = 1 / np.mean(experiment_delta_sorted_adjusted)
-
-# Calculate the theoretical distribution
-#experiment_P_poisson_adjusted = 1 - np.exp(-experiment_lam_adjusted * experiment_delta_sorted_adjusted)
-experiment_P_poisson_adjusted = 1 - np.exp(-lam * experiment_delta_sorted_adjusted)
-experiment_P_exp_adjusted = np.arange(1, len(experiment_delta_sorted_adjusted) + 1) / len(experiment_delta_sorted_adjusted)
-```
-
-```python colab={"base_uri": "https://localhost:8080/"} id="3rpyIjmPkpQT" outputId="96787e91-27cc-4701-e517-9b302a544d8b"
-experiment_lam_adjusted
-```
-
-```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="T4iN2wIrkusT" outputId="c6ec1034-73e8-4745-ab6c-594ee07bb34d"
-plt.figure(figsize=(8, 5))
-plt.plot(experiment_delta_sorted_adjusted, experiment_P_exp_adjusted, label="Empirical")
-plt.plot(experiment_delta_sorted_adjusted, experiment_P_poisson_adjusted, linestyle="--", color="red", label=f"Poisson (λ = {experiment_lam_adjusted:.5f}/s)")
-
-plt.xlabel("t (seconds)")
-plt.ylabel("P(Δt ≤ t )")
-#plt.xlim([0,25])
-plt.title("Cumulative inter-pulse time probability")
-plt.legend()
-plt.grid(True)
-plt.tight_layout()
-plt.show()
-```
-
 ```python id="pLSqG10Ol310" colab={"base_uri": "https://localhost:8080/", "height": 543} outputId="0b839605-0e8d-4c02-ada7-eb3820c94f5f"
 # Two-sample KS comparison of measured background and experiment gaps
 n = len(delta_sorted)
