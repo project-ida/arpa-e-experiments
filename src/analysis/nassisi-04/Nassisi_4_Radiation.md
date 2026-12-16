@@ -5,7 +5,7 @@ jupyter:
       extension: .md
       format_name: markdown
       format_version: '1.3'
-      jupytext_version: 1.19.7
+      jupytext_version: 1.19.8
   kernelspec:
     display_name: Python 3
     name: python3
@@ -43,7 +43,7 @@ You will be asked a couple of time to authenticate with your Google account, but
 experiment_id = 5
 ```
 
-```python id="89e908bf3217" colab={"base_uri": "https://localhost:8080/"} outputId="0935b2bc-8a21-46ef-dd17-9a5518d19110"
+```python id="89e908bf3217" colab={"base_uri": "https://localhost:8080/"} outputId="29bb2828-ab88-4f86-e0ee-d8d8fbd497c8"
 # Makes Libs accessible and runs notebook from same location regardless of whether colab or local
 !pip install colocal -q
 import colocal
@@ -100,7 +100,7 @@ We need to do a few authentication steps:
 -  Authenticate Colab to pull the nuclear particle master sheet using the Drive API.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/"} id="XK6IM7v-hnag" outputId="90e6201b-fb0a-4ec7-b74c-9cdcebb9f2de"
+```python colab={"base_uri": "https://localhost:8080/"} id="XK6IM7v-hnag" outputId="f2fa5d8d-43c6-4365-c52d-027c7890dbea"
 # Mount Drive
 drive.mount('/content/drive')
 
@@ -152,7 +152,7 @@ sheet = gc.open_by_key(sheet_id).sheet1
 df = pd.DataFrame(sheet.get_all_records())
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 81} id="RndMn9Zos-LC" outputId="757bbc7a-91bc-4a30-c398-08e1ebd04982"
+```python colab={"base_uri": "https://localhost:8080/", "height": 81} id="RndMn9Zos-LC" outputId="935f1e41-5531-44ff-dbe6-6a9a82cc3dad"
 # Find the row where Experiment ID matches
 row = df[df['Experiment ID'] == experiment_id]
 
@@ -235,7 +235,7 @@ We're going to look at the neutron events during the background phase of the exp
 We can extract only the neutron events by using the psp values stored in the master spreadsheet.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/"} id="XW3JZibgWexj" outputId="e6602425-63b0-41a6-8bcf-7f3cf2825a8b"
+```python colab={"base_uri": "https://localhost:8080/"} id="XW3JZibgWexj" outputId="da921b65-13f2-40c9-e158-30eb81ef7397"
 psp
 ```
 
@@ -256,7 +256,7 @@ neutron_data, neutron_periods = get_all_event_data(times, f">{psp}", f">{energy}
 Let's see what the pulse data looks like for the background.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 238} id="Q3hFn5Z5tXyv" outputId="c01a09f1-0f2c-4e34-ad16-505bdaf709c4"
+```python colab={"base_uri": "https://localhost:8080/", "height": 238} id="Q3hFn5Z5tXyv" outputId="f0369cc4-343e-49a9-8f05-10093f0bed8a"
 neutron_data["Background 1"].head()
 ```
 
@@ -328,7 +328,7 @@ deltas = np.diff(background.index.values).astype("timedelta64[ns]") / np.timedel
 delta_sorted = np.sort(deltas)
 ```
 
-```python colab={"base_uri": "https://localhost:8080/"} id="TXshCDTAeGGZ" outputId="b757e1e8-8728-421e-adb8-5aec744b421b"
+```python colab={"base_uri": "https://localhost:8080/"} id="TXshCDTAeGGZ" outputId="14981f60-ce4b-4d53-dfdb-f79d47ccecc0"
 # Estimate lambda (rate in events per second)
 lam = 1 / np.mean(delta_sorted)
 
@@ -355,7 +355,7 @@ P_exp = np.arange(1, len(delta_sorted) + 1) / len(delta_sorted)
 Let's see how the Poisson distribution compares to the experimental one.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="qlhkMPk9s-F_" outputId="5459529a-e481-40d0-c0cb-aae02e5b3136"
+```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="qlhkMPk9s-F_" outputId="8bdf6585-c5fc-4574-cd7a-1ebb52f2a8a0"
 plt.figure(figsize=(8, 5))
 plt.plot(delta_sorted, P_exp, label="Empirical")
 plt.plot(delta_sorted, P_poisson, linestyle="--", color="red", label=f"Poisson (λ = {lam:.5f}/s)")
@@ -363,7 +363,7 @@ plt.plot(delta_sorted, P_poisson, linestyle="--", color="red", label=f"Poisson (
 plt.xlabel("t (seconds)")
 plt.ylabel("P(Δt ≤ t )")
 plt.title("Background 2 cumulative inter-pulse time probability")
-plt.xlim([0,300])
+#plt.xlim([0,300])
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
@@ -371,29 +371,11 @@ plt.show()
 
 ```
 
-<!-- #region id="jt_FGND9ky3u" -->
-**TODO: Statistical test**
-<!-- #endregion -->
-
-<!-- #region id="vZ5l_hCiTb6a" -->
-# Run KS test against an exponential distribution with estimated lambda
-ks_stat, p_value = kstest(synthetic_deltas_sorted, 'expon', args=(0, 1/lam))
-
-ks_stat, p_value
-<!-- #endregion -->
-
-```python id="x-xLJnC9Tbf-"
-# # Run KS test against an exponential distribution with estimated lambda
-# ks_stat, p_value = kstest(synthetic_deltas_sorted, 'expon', args=(0, 1/lam))
-
-# ks_stat, p_value
-```
-
 <!-- #region id="eJ5bN8PjCQga" -->
 It's instructive to look at the cumulative pulses alongside the counts per minute.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 617} id="iPSuT_3dJ5kp" outputId="f56ec458-0f48-4453-c224-bd697745e7c7"
+```python colab={"base_uri": "https://localhost:8080/", "height": 617} id="iPSuT_3dJ5kp" outputId="94358bfa-9bb9-4253-c0bc-42d44d1770fc"
 background_cpm = background.resample("60s").size().rename("counts").to_frame()
 fig = go.Figure(layout=dict(yaxis_title="Counts per min", showlegend=False, height=600, width=800))
 fig.add_trace(go.Scattergl(name="Counts per min", x=background_cpm.index, y=background_cpm.counts))
@@ -405,11 +387,11 @@ fig.add_trace(go.Scattergl(name="Counts per min", x=background_cpm.index, y=back
 We can use the inter-pulse cumulative probability to detect deviations from normal background, aka anomalies.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/"} id="PdHlw300IfEy" outputId="62987859-7a29-4be3-bdbe-bfcc3801c7ec"
+```python colab={"base_uri": "https://localhost:8080/"} id="PdHlw300IfEy" outputId="35d04bc3-44c3-4066-a586-cd5d363a5664"
 neutron_periods["Experiment"]
 ```
 
-```python colab={"base_uri": "https://localhost:8080/"} id="3caxZrbEpInb" outputId="ce8bea7b-82a2-4bf5-c735-ba01e5bce064"
+```python colab={"base_uri": "https://localhost:8080/"} id="3caxZrbEpInb" outputId="8b4aad7a-6398-4d72-87d1-b29bfd40db69"
 experiment = neutron_data["Experiment"]
 experiment_deltas = np.diff(experiment.index.values).astype("timedelta64[ns]") / np.timedelta64(1, "s")
 
@@ -429,11 +411,11 @@ experiment_P_poisson = 1 - np.exp(-experiment_lam * experiment_delta_sorted)
 experiment_P_exp = np.arange(1, len(experiment_delta_sorted) + 1) / len(experiment_delta_sorted)
 ```
 
-```python colab={"base_uri": "https://localhost:8080/"} id="R5l7VjXUAJCx" outputId="1ed1c26d-d74d-42b8-cd8f-a597e5deff5b"
+```python colab={"base_uri": "https://localhost:8080/"} id="R5l7VjXUAJCx" outputId="63dc545c-04b2-4d13-d0c6-5950a69a41c2"
 experiment_lam
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="hXgGNo7aIHsn" outputId="7a769a6c-9230-4691-e3ee-e66349e4ca3d"
+```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="hXgGNo7aIHsn" outputId="e000516a-fd02-4733-ab2d-9d395291497c"
 plt.figure(figsize=(8, 5))
 plt.plot(experiment_delta_sorted, experiment_P_exp, label="Empirical")
 plt.plot(experiment_delta_sorted, experiment_P_poisson, linestyle="--", color="red", label=f"Poisson (λ = {experiment_lam:.5f}/s)")
@@ -448,17 +430,17 @@ plt.tight_layout()
 plt.show()
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 617} id="nO9T4l3x1Rmc" outputId="f3029c7d-bd0f-4d6c-8342-294ad2b3a3a2"
+```python colab={"base_uri": "https://localhost:8080/", "height": 617} id="nO9T4l3x1Rmc" outputId="147c20a5-8515-4bac-e18d-713e502982d9"
 experiment_cpm = experiment.resample("60s").size().rename("counts").to_frame()
 fig = go.Figure(layout=dict(yaxis_title="Counts per min", showlegend=False, height=600, width=1200))
 fig.add_trace(go.Scattergl(name="Counts per min", x=experiment_cpm.index, y=experiment_cpm.counts))
 ```
 
-```python colab={"base_uri": "https://localhost:8080/"} id="M1BAZ4z5pPeL" outputId="0496ffe1-da36-42c7-eaf9-2cfd62cec8c2"
+```python colab={"base_uri": "https://localhost:8080/"} id="M1BAZ4z5pPeL" outputId="27f33314-f381-45ba-91f3-1d8bcc3be287"
 neutron_periods["Background 2"]
 ```
 
-```python id="T57-XEeqCaeR" colab={"base_uri": "https://localhost:8080/"} outputId="347a6bc2-9943-46d8-d58a-204132a20dee"
+```python id="T57-XEeqCaeR" colab={"base_uri": "https://localhost:8080/"} outputId="f2950c9c-e4e0-4b86-aaab-a49ae222654c"
 # Two-sample KS test of measured experiment and Background 2 inter-event times
 ks_stat, p_value = ks_2samp(
     experiment_delta_sorted, delta_sorted,
@@ -468,7 +450,7 @@ ks_stat, p_value = ks_2samp(
 ks_stat, p_value
 ```
 
-```python id="juDzyr-9Cz9r" colab={"base_uri": "https://localhost:8080/", "height": 507} outputId="e020950c-f25f-4873-91f6-cab8e2fc2c11"
+```python id="juDzyr-9Cz9r" colab={"base_uri": "https://localhost:8080/", "height": 507} outputId="a4b318e0-bbea-40e1-865d-5dfb1f2a8b0b"
 # Two-sample KS comparison of measured background and experiment gaps
 n = len(delta_sorted)
 m = len(experiment_delta_sorted)
@@ -537,7 +519,7 @@ The distribution does not look Poisson even after excluding the gaps. However, w
 Let's compare the soaking period and the laser period.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 89} id="I_MqJuY4FSc6" outputId="a3de4516-7834-4db9-a04e-b58ba02dcc5b"
+```python colab={"base_uri": "https://localhost:8080/", "height": 89} id="I_MqJuY4FSc6" outputId="c51f20a3-6c8f-4866-b599-bd42ecd28246"
 experiment_times = {'Begin soak': ['2025-04-17 13:00:00'],
         'End soak': ['2025-05-6 15:18:00'],
         'Begin laser': ['2025-05-19 19:10:00'],
@@ -555,7 +537,7 @@ display(experiment_time_periods_df)
 experiment_neutron_data, experiment_neutron_periods = get_all_event_data(experiment_time_periods_df, f">{psp}", f">{energy}")
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 238} id="yMqZq4teJZHy" outputId="c018f780-d756-4bdb-e110-4ae54f18353e"
+```python colab={"base_uri": "https://localhost:8080/", "height": 238} id="yMqZq4teJZHy" outputId="112d643c-1109-407b-ef46-9e5b4dae3e11"
 experiment_neutron_data["Begin soak"].head()
 ```
 
@@ -565,7 +547,7 @@ We have broken apart the neutron data for the soaking period and the laser perio
 We will look at the soaking period first.
 <!-- #endregion -->
 
-```python colab={"base_uri": "https://localhost:8080/"} id="u34QbBmmeYLO" outputId="2d793e89-69ad-412e-dd74-89613e2233bb"
+```python colab={"base_uri": "https://localhost:8080/"} id="u34QbBmmeYLO" outputId="b67a2c94-de5c-4b51-e076-0053bce053bf"
 soaking_neutron_data = experiment_neutron_data["Begin soak"]
 soaking_deltas = np.diff(soaking_neutron_data.index.values).astype("timedelta64[ns]") / np.timedelta64(1, "s")
 
@@ -587,11 +569,11 @@ soaking_P_poisson = 1 - np.exp(-soaking_lam * soaking_delta_sorted)
 soaking_P_exp = np.arange(1, len(soaking_delta_sorted) + 1) / len(soaking_delta_sorted)
 ```
 
-```python colab={"base_uri": "https://localhost:8080/"} id="6poBOt52gZ4u" outputId="02141da0-75b6-47d6-88d7-f0a1e2284f48"
+```python colab={"base_uri": "https://localhost:8080/"} id="6poBOt52gZ4u" outputId="d077be01-936e-4ce3-f7c1-ff9d29d48b31"
 soaking_lam
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="_fEIfuDDgcRu" outputId="1d221c06-9d63-4026-e1da-e22260f7cc0f"
+```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="_fEIfuDDgcRu" outputId="8d7b999d-4c22-4c0e-df2b-8a224e49629a"
 # Number of samples (n)
 n = len(soaking_delta_sorted)
 
@@ -643,11 +625,11 @@ laser_P_poisson = 1 - np.exp(-laser_lam * laser_delta_sorted)
 laser_P_exp = np.arange(1, len(laser_delta_sorted) + 1) / len(laser_delta_sorted)
 ```
 
-```python colab={"base_uri": "https://localhost:8080/"} id="idBBHwTohRyH" outputId="fe7ac76d-04d9-48a7-b3ae-a34a50f55321"
+```python colab={"base_uri": "https://localhost:8080/"} id="idBBHwTohRyH" outputId="abc8148d-85f4-468d-a932-522885aee9d8"
 laser_lam
 ```
 
-```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="lmYfXnyhhUJu" outputId="87923c46-10bb-4ad3-a625-aaaae6549881"
+```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="lmYfXnyhhUJu" outputId="a2969826-dc11-4383-c8b1-dc2277a4adcc"
 # Number of samples (n)
 n = len(laser_delta_sorted)
 
