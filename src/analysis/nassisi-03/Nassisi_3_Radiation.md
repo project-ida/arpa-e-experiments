@@ -303,15 +303,13 @@ for key, value in neutron_data.items():
 <!-- #region id="RvySypWgXW-i" -->
 ### Inter-pulse distribution
 
-During the background phase of the experiment, we expect to measure radiation pulses randomly over time - following a Poisson distribution.
-
-For a Poisson process occuring at an average rate of $\lambda$, the probability that the time between events $\Delta t$ is less than some time $t$ is given by:
+We model the background pulses as a Poisson process with a constant rate $\lambda$. The number of pulses in a fixed time interval then follows a Poisson distribution, while the time $\Delta t$ between successive pulses follows an exponential distribution. The probability that the next pulse arrives within time $t$ is
 
 $$
 P_{\rm Poisson}(\Delta t \le t) = 1 - e^{-\lambda t}
 $$
 
-We can estimate the $\lambda$ from the experimetnally derived average inter-pulse time $\overline{\Delta t}$ via:
+We estimate the rate from the measured mean inter-pulse time $\overline{\Delta t}$ using
 
 $$
 \lambda = \frac{1}{\overline{\Delta t}}
@@ -340,9 +338,7 @@ background2_P_poisson = 1 - np.exp(-background2_lam * background2_delta_sorted)
 ```
 
 <!-- #region id="PhLfIKuXejvs" -->
-We've now got the theoretical inter-pulse distribution based on the assumption that the system indeed behaves like a Poisson process. How does the system really behave?
-
-We need to calculate the cumulative distribution of events in order to compare with the Poisson probability distribution.
+For each value of $t$, we calculate the fraction of the $N$ measured inter-pulse times that are less than or equal to $t$. This gives the empirical cumulative distribution
 
 $$
 P_{\rm exp}(\Delta t \le t) = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}\bigl(\Delta t_i \le t\bigr)
@@ -354,7 +350,7 @@ background2_P_exp = np.arange(1, len(background2_delta_sorted) + 1) / len(backgr
 ```
 
 <!-- #region id="pkQOzV0wkp6J" -->
-Let's see how the Poisson distribution compares to the experimental one.
+Let's compare the measured distribution of inter-pulse times with the exponential distribution expected for a Poisson process. The curves labelled “Poisson” in the plots below show this exponential prediction.
 <!-- #endregion -->
 
 ```python colab={"base_uri": "https://localhost:8080/", "height": 507} id="OEVPdqQEibrg" outputId="190b9d48-ab2b-4db9-b2e0-4986693d22bb"
@@ -429,7 +425,7 @@ plt.show()
 ```
 
 <!-- #region id="xzttMReKrTz9" -->
-As we will see later, there is a small mismatch in the above curves due to the overall mean being impacted by a few outlier datapoints generated from periods when the detectors were offline.
+The two curves differ slightly. We examine below how interruptions in data collection affect the mean inter-pulse time and the fitted rate.
 <!-- #endregion -->
 
 ```python id="T57-XEeqCaeR" colab={"base_uri": "https://localhost:8080/"} outputId="add7e2f2-37e8-4041-fc74-b5b10e97030e"
@@ -530,7 +526,7 @@ experiment_neutron_data["Begin soak"].head()
 ```
 
 <!-- #region id="MYUH_NvgJSZS" -->
-We have broken apart the neutron data for the soaking period and the laser period. Let's check whether they follow a poisson distribution, and whether the average interneutron time is different for the two periods. We might expect to see some variation because the laser period was conducted in the basement, where the background rate could be different.
+For each period, we check whether the measured inter-pulse times follow the exponential distribution expected for a Poisson process. We also compare the mean inter-pulse times for the two periods. The laser phase took place in the basement, where the background rate may have been different.
 
 We will look at the soaking period first.
 <!-- #endregion -->
@@ -571,9 +567,9 @@ plt.show()
 ```
 
 <!-- #region id="rmuluhbGdvh1" -->
-The distribution looks poisson, but the distribution mean looks higher than the calculated mean.
+The empirical distribution deviates slightly from the exponential distribution expected for a Poisson process at the measured mean event rate. A few unusually long intervals associated with interruptions in data collection may explain this discrepancy. These intervals increase the mean inter-pulse time and consequently lower the estimated neutron detection rate.
 
-There are a few gaps in the data when data collection was interrupted. We can exclude these gaps and see if these outliers are dragging down the mean.
+To investigate this, we exclude inter-pulse times of six hours or more and repeat the analysis.
 <!-- #endregion -->
 
 ```python id="6q4qfkVdeJ1F"
@@ -626,7 +622,7 @@ plt.show()
 ```
 
 <!-- #region id="A3xOQ1pJe5cV" -->
-With the large gaps excluded, the inter-pulse time for the soaking period is well fit by a Poisson distribution.
+Excluding these long intervals reduces the mean inter-pulse time from 908 s to 766 s. The remaining inter-pulse times appear consistent with the exponential distribution expected for a Poisson process.
 <!-- #endregion -->
 
 <!-- #region id="b4FHp65eg4Zf" -->
@@ -687,6 +683,8 @@ plt.show()
 
 <!-- #region id="aiPoWMzN1Ar_" -->
 Above, we adopted a conservative approach by using the standard one-sample Kolmogorov-Smirnov significance band. Since the mean rate is estimated from the same observations, a more precise statistical treatment accounting for this parameter estimation would yield a narrower significance band.
+
+After excluding the long intervals from the soaking data, we find mean inter-pulse times of 766 s during soaking and 762 s during the laser period. The estimated neutron detection rate was therefore about 0.6% higher during the laser period. In both periods, the measured inter-pulse times appear consistent with the exponential distribution expected at the fitted rate.
 <!-- #endregion -->
 
 ```python id="6svVMH7v15ab"
